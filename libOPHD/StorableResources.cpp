@@ -112,7 +112,7 @@ StorableResources StorableResources::cap(int max) const
 
 bool StorableResources::isEmpty() const
 {
-	return std::none_of(std::cbegin(resources), std::cbegin(resources), [](auto resourceCount) { return resourceCount > 0; });
+	return std::none_of(std::cbegin(resources), std::cend(resources), [](auto resourceCount) { return resourceCount > 0; });
 }
 
 
