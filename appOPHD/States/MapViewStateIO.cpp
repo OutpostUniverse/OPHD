@@ -415,6 +415,7 @@ void MapViewState::readStructures(NAS2D::Xml::XmlElement* element)
 
 		const auto productionCompleted = dictionary.get<int>("production_completed", 0);
 		const auto productionType = dictionary.get<int>("production_type", 0);
+		const auto productWaiting = dictionary.get<int>("production_waiting", 0);
 
 		const auto pop0 = dictionary.get<int>("pop0");
 		const auto pop1 = dictionary.get<int>("pop1");
@@ -513,6 +514,7 @@ void MapViewState::readStructures(NAS2D::Xml::XmlElement* element)
 			auto& factory = dynamic_cast<Factory&>(structure);
 			factory.productType(static_cast<ProductType>(productionType));
 			factory.productionTurnsCompleted(productionCompleted);
+			factory.productWaiting(static_cast<ProductType>(productWaiting));
 			factory.resourcePool(&mResourcesCount);
 			factory.productionCompleteHandler({this, &MapViewState::onFactoryProductionComplete});
 		}
