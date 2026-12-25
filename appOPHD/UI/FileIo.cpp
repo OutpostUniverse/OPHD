@@ -14,6 +14,8 @@
 
 #include <string>
 #include <algorithm>
+#include <cctype>
+#include <compare>
 
 
 FileIo::FileIo(FileLoadDelegate fileLoadHandler, FileSaveDelegate fileSaveHandler) :
@@ -93,7 +95,22 @@ void FileIo::scanDirectory(const std::string& directory)
 
 	const auto& filesystem = NAS2D::Utility<NAS2D::Filesystem>::get();
 	auto dirList = filesystem.directoryList(NAS2D::VirtualPath{directory});
-	std::sort(dirList.begin(), dirList.end());
+	std::sort(dirList.begin(), dirList.end(), [](const auto& lhs, const auto& rhs) {
+		const auto lhsStem = lhs.stem().string();
+		const auto rhsStem = rhs.stem().string();
+		const auto cmp = std::lexicographical_compare_three_way(
+			lhsStem.begin(), lhsStem.end(),
+			rhsStem.begin(), rhsStem.end(),
+			[](unsigned char a, unsigned char b) {
+				return std::tolower(a) <=> std::tolower(b);
+			}
+		);
+		if (std::is_neq(cmp))
+		{
+			return std::is_lt(cmp);
+		}
+		return lhs.string() < rhs.string();
+	});
 
 	mListBox.clear();
 	for (auto& dir : dirList)
