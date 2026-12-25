@@ -127,7 +127,7 @@ public:
 	void assignColonistsToResidences(PopulationPool&);
 	void assignScientistsToResearchFacilities(PopulationPool&);
 
-	void update(const StorableResources&, PopulationPool&);
+	void update(StorableResources&, PopulationPool&);
 
 	NAS2D::Xml::XmlElement* serialize() const;
 
@@ -138,8 +138,8 @@ protected:
 	void updateEnergyProduction();
 	void updateEnergyConsumed();
 
-	void updateStructures(const StorableResources&, PopulationPool&, StructureList&);
-	void updateStructure(const StorableResources&, PopulationPool&, Structure&);
+	void updateStructures(StorableResources&, PopulationPool&, StructureList&);
+	void updateStructure(StorableResources&, PopulationPool&, Structure&);
 
 private:
 	std::vector<Structure*> mDeployedStructures;

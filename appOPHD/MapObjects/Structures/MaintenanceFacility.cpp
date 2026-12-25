@@ -194,7 +194,10 @@ void MaintenanceFacility::think()
 	if (resources() >= maintenanceSuppliesCost)
 	{
 		removeRefinedResources(maintenanceSuppliesCost);
-		mMaterialsLevel = std::clamp(mMaterialsLevel + 1, 0, MaintenanceSuppliesCapacity);
+		if (maintenanceSuppliesCost.isEmpty())
+		{
+			mMaterialsLevel = std::clamp(mMaterialsLevel + 1, 0, MaintenanceSuppliesCapacity);
+		}
 	}
 
 	mAssignedPersonnel = 0;

@@ -39,6 +39,20 @@ namespace
 	}
 
 
+	StorableResources computeRefinedResources(const StructureList& structures)
+	{
+		StorableResources resources;
+		for (const auto* structure : structures)
+		{
+			if (structure->isOreStore())
+			{
+				resources += structure->storage();
+			}
+		}
+		return resources;
+	}
+
+
 	NAS2D::Xml::XmlElement* serializeStructure(const Structure& structure)
 	{
 		const auto& position = structure.xyz();
@@ -631,7 +645,7 @@ void StructureManager::assignScientistsToResearchFacilities(PopulationPool& popu
 }
 
 
-void StructureManager::update(const StorableResources& resources, PopulationPool& population)
+void StructureManager::update(StorableResources& resources, PopulationPool& population)
 {
 	updateStructures(resources, population, mDeployedStructures);
 
@@ -659,7 +673,7 @@ NAS2D::Xml::XmlElement* StructureManager::serialize() const
 }
 
 
-void StructureManager::updateStructures(const StorableResources& resources, PopulationPool& population, StructureList& structures)
+void StructureManager::updateStructures(StorableResources& resources, PopulationPool& population, StructureList& structures)
 {
 	mTotalEnergyOutput = 0;
 	mTotalEnergyUsed = 0;
@@ -677,7 +691,7 @@ void StructureManager::updateStructures(const StorableResources& resources, Popu
 }
 
 
-void StructureManager::updateStructure(const StorableResources& resources, PopulationPool& population, Structure& structure)
+void StructureManager::updateStructure(StorableResources& resources, PopulationPool& population, Structure& structure)
 {
 	structure.processTurn();
 
@@ -741,11 +755,16 @@ void StructureManager::updateStructure(const StorableResources& resources, Popul
 		population.usePopulation(populationRequired);
 
 		auto consumed = structure.resourcesIn();
-		removeRefinedResources(consumed);
+		if (!consumed.isEmpty())
+		{
+			removeRefinedResources(consumed);
+			resources = computeRefinedResources(mDeployedStructures);
+		}
 
 		mTotalEnergyOutput += structure.energyProduced();
 		mTotalEnergyUsed += structure.energyRequirement();
 
 		structure.think();
+		resources = computeRefinedResources(mDeployedStructures);
 	}
 }
