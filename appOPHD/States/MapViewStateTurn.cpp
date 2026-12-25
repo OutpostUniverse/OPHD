@@ -691,6 +691,7 @@ void MapViewState::nextTurn()
 	for (auto* factory : factories)
 	{
 		factory->updateProduction();
+		updatePlayerResources();
 	}
 
 	updateResearchProgress();
