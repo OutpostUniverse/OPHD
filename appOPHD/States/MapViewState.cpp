@@ -1001,14 +1001,8 @@ void MapViewState::placeRobodozer(Tile& tile)
 			else { return; }
 		}
 
-		if (structure->isComms())
-		{
-			updateCommRangeOverlay();
-		}
-		if (structure->isPolice())
-		{
-			updatePoliceOverlay();
-		}
+		const bool wasComms = structure->isComms();
+		const bool wasPolice = structure->isPolice();
 
 		const auto& recycledResources = StructureCatalog::recyclingValue(structure->structureId());
 		const auto& wastedResources = addRefinedResources(recycledResources);
@@ -1026,6 +1020,8 @@ void MapViewState::placeRobodozer(Tile& tile)
 		updateStructuresAvailability();
 
 		mStructureManager.removeStructure(*structure);
+		if (wasComms) { updateCommRangeOverlay(); }
+		if (wasPolice) { updatePoliceOverlay(); }
 		updateConnectedness();
 	}
 
@@ -1281,7 +1277,12 @@ void MapViewState::updateRobots()
 
 void MapViewState::updateRouteOverlay()
 {
+	const bool showRouteOverlay = mBtnToggleRouteOverlay.isPressed();
+	if (showRouteOverlay) { clearOverlay(mTruckRouteOverlay); }
+
 	mTruckRouteOverlay = mOreHaulRoutes->getRouteOverlay();
+
+	if (showRouteOverlay) { setOverlay(mTruckRouteOverlay, Tile::Overlay::TruckingRoutes); }
 }
 
 
@@ -1291,13 +1292,21 @@ void MapViewState::updateRouteOverlay()
  */
 void MapViewState::updateConnectedness()
 {
+	const bool showConnectedness = mBtnToggleConnectedness.isPressed();
+	if (showConnectedness) { clearOverlay(mConnectednessOverlay); }
+
 	mStructureManager.updateConnectedness(*mTileMap);
 	mConnectednessOverlay = mStructureManager.getConnectednessOverlay();
+
+	if (showConnectedness) { setOverlay(mConnectednessOverlay, Tile::Overlay::Connectedness); }
 }
 
 
 void MapViewState::updateCommRangeOverlay()
 {
+	const bool showCommRange = mBtnToggleCommRangeOverlay.isPressed();
+	if (showCommRange) { clearOverlay(mCommRangeOverlay); }
+
 	mCommRangeOverlay.clear();
 
 	for (const auto* structure : mStructureManager.allStructures())
@@ -1309,11 +1318,17 @@ void MapViewState::updateCommRangeOverlay()
 			fillOverlayCircle(*mTileMap, mCommRangeOverlay, centerTile, commRange);
 		}
 	}
+
+	if (showCommRange) { setOverlay(mCommRangeOverlay, Tile::Overlay::Communications); }
 }
 
 
 void MapViewState::updatePoliceOverlay()
 {
+	const auto currentDepth = static_cast<std::size_t>(mMapView->currentDepth());
+	const bool showPolice = mBtnTogglePoliceOverlay.isPressed() && currentDepth < mPoliceOverlays.size();
+	if (showPolice) { clearOverlay(mPoliceOverlays[currentDepth]); }
+
 	for (auto& policeOverlayLevel : mPoliceOverlays)
 	{
 		policeOverlayLevel.clear();
@@ -1329,6 +1344,8 @@ void MapViewState::updatePoliceOverlay()
 			fillOverlayCircle(*mTileMap, mPoliceOverlays[depth], centerTile, policeRange);
 		}
 	}
+
+	if (showPolice) { setOverlay(mPoliceOverlays[currentDepth], Tile::Overlay::Police); }
 }
 
 
