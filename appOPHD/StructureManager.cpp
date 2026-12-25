@@ -670,7 +670,8 @@ void StructureManager::updateStructures(const StorableResources& resources, Popu
 		[](const Structure* structure) { return structure->type().priority; }
 	);
 
-	for (auto* structure : structures)
+	const auto structuresSnapshot = structures;
+	for (auto* structure : structuresSnapshot)
 	{
 		updateStructure(resources, population, *structure);
 	}
