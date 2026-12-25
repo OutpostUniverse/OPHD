@@ -275,6 +275,10 @@ void MapViewState::populateStructureMenu()
 			mMapObjectPicker.setStructureIds({StructureID::SeedLander});
 		}
 	}
+	else if (!mStructureManager.hasCommandCenter())
+	{
+		// Wait for the placed SEED Lander to deploy before unlocking other structures/landers.
+	}
 	else if (mMapView->isSurface())
 	{
 		mMapObjectPicker.setStructureIds(mStructureTracker.availableSurfaceStructures());
