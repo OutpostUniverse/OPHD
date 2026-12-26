@@ -78,7 +78,10 @@ bool MaintenanceFacility::personnelAvailable() const
 
 void MaintenanceFacility::addPriorityStructure(Structure* structure)
 {
-	mPriorityList.push_back(structure);
+	if (std::find(mPriorityList.begin(), mPriorityList.end(), structure) == mPriorityList.end())
+	{
+		mPriorityList.push_back(structure);
+	}
 }
 
 
@@ -134,7 +137,8 @@ void MaintenanceFacility::moveStructureToBack(StructureList& structures, Structu
 
 void MaintenanceFacility::repairPriorityStructures(StructureList& structures)
 {
-	for (auto* structure : mPriorityList)
+	const auto snapshot = mPriorityList;
+	for (auto* structure : snapshot)
 	{
 		if (!canMakeRepairs()) { return; }
 
@@ -142,7 +146,7 @@ void MaintenanceFacility::repairPriorityStructures(StructureList& structures)
 
 		moveStructureToBack(structures, structure);
 
-		if (structure->operational())
+		if (structure->operational() || structure->destroyed())
 		{
 			removePriorityStructure(structure);
 		}
@@ -187,6 +191,8 @@ void MaintenanceFacility::repairStructure(Structure* structure)
 
 void MaintenanceFacility::think()
 {
+	mAssignedPersonnel = 0;
+
 	if (mMaterialsLevel == MaintenanceSuppliesCapacity) { return; }
 
 	StorableResources maintenanceSuppliesCost{1, 1, 1, 1};
@@ -196,8 +202,6 @@ void MaintenanceFacility::think()
 		removeRefinedResources(maintenanceSuppliesCost);
 		mMaterialsLevel = std::clamp(mMaterialsLevel + 1, 0, MaintenanceSuppliesCapacity);
 	}
-
-	mAssignedPersonnel = 0;
 }
 
 
