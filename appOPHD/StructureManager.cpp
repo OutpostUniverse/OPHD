@@ -163,6 +163,13 @@ void StructureManager::removeStructure(Structure& structure)
 
 	structure.tile().removeMapObject();
 	mDeployedStructures.erase(tileTableIt);
+	for (auto* deployed : mDeployedStructures)
+	{
+		if (auto* maint = dynamic_cast<MaintenanceFacility*>(deployed))
+		{
+			maint->removePriorityStructure(&structure);
+		}
+	}
 	delete &structure;
 }
 
